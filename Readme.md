@@ -8,12 +8,7 @@ Built entirely on [Perceptron's](https://perceptron.inc) **MK-1** vision-languag
 
 ## 🎥 Demo
 
-**▶️ Watch the walkthrough:** _[VIDEO LINK — paste here]_
-
-**🔗 Try it live:** _[Gradio share link — paste here]_
-
-![ShelfSense detecting shelf gaps](outputs/annotated_shelf_01.jpg)
-*MK-1 detecting out-of-stock gaps — red = fully empty, orange = running low.*
+**▶️ Watch the walkthrough:** _[VIDEO LINK — (https://youtu.be/WYgcDihm5R4?si=uv6nzsnChR9eeRBz)]_
 
 ---
 
@@ -25,7 +20,6 @@ Retailers lose an estimated **$1T+ globally each year** to out-of-stock shelves 
 
 Point it at a shelf photo and MK-1:
 - **Detects out-of-stock gaps** — bounding boxes on empty slots, color-coded by severity (fully empty vs. running low)
-- **Flags misplaced products** — e.g. spotting cabbage and broccoli where they don't belong, and explaining *why*
 - **Returns clean structured JSON** — straight from the model via constrained decoding, ready to feed an inventory system
 - **Ranks the whole store** — batch-audit every shelf into a prioritized restock list
 
@@ -39,7 +33,7 @@ Both modes call the **same** `detect_shelf()` function — the detection engine 
 Batch-process a folder of shelf photos into a ranked store report: total gaps, severity breakdown, and a restock-priority score (0–100) per shelf. Annotated before/after images saved for review.
 
 ### 🤖 Mode 2 — Perceptive Agent
-The vision engine is exposed as **tools an LLM can call** — one for single-shelf analysis, one for a full-store batch scan. Ask a plain-English question — *"which shelf needs restocking most urgently?"* — and the agent decides which tool to call, runs MK-1, reasons over the structured results, and returns an action brief. **The language model never sees a pixel** — it only consumes the vision model's structured JSON. That's the perceptive-agent pattern: vision as a callable tool for reasoning.
+The vision engine is exposed as **tools an LLM can call**  one for single-shelf analysis, one for a full-store batch scan. Ask a plain-English question  *"which shelf needs restocking most urgently?"*  and the agent decides which tool to call, runs MK-1, reasons over the structured results, and returns an action brief. **The language model never sees a pixel**  it only consumes the vision model's structured JSON. That's the perceptive-agent pattern: vision as a callable tool for reasoning.
 
 ---
 
@@ -52,18 +46,7 @@ The vision engine is exposed as **tools an LLM can call** — one for single-she
 
 ## How it works
 
-```
-shelf image ──▶ MK-1 detect()          ──▶ gaps + severity ──┐
-shelf image ──▶ MK-1 (pydantic_format) ──▶ misplaced + notes ┤
-                                                             ▼
-                                          structured ShelfReport (JSON)
-                                                             │
-                          ┌──────────────────────────────────┤
-                    Mode 1: batch ──▶ ranked restock report
-                    Mode 2: LLM tool-call ──▶ plain-English answer
-```
-
-- **Structured output** comes directly from MK-1 via `pydantic_format` constrained decoding — not string-parsed after the fact. Downstream systems consume the JSON as-is.
+- **Structured output** comes directly from MK-1 via `pydantic_format` constrained decoding  not string-parsed after the fact. Downstream systems consume the JSON as-is.
 - **Detection coordinates** are returned on a normalized 0–1000 grid and scaled to pixels for annotation.
 - **A minimum-area filter** removes sub-threshold slivers (gaps between individual facings) so counts reflect true out-of-stock slots, not noise.
 - **Severity tiers** and the **restock-priority score** are simple, tunable v1 heuristics — designed to be adjusted per retailer's standard.
@@ -112,5 +95,3 @@ Open `ShelfSense.ipynb` and run top-to-bottom, or in Colab: upload the notebook,
 - **Inventory / POS integration** — close the loop from detection to automated replenishment
 
 ---
-
-*Built in ~2 days on the Perceptron API as a Developer Relations take-home. Code is clean, commented, and fully runnable.*
